@@ -1,0 +1,49 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-inter: "Inter", sans-serif;
+  --color-background: hsl(220 20% 97%);
+  --color-foreground: hsl(224 30% 12%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(224 30% 12%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(224 30% 12%);
+  --color-primary: hsl(234 85% 56%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-secondary: hsl(220 16% 93%);
+  --color-secondary-foreground: hsl(224 30% 12%);
+  --color-muted: hsl(220 16% 93%);
+  --color-muted-foreground: hsl(220 10% 46%);
+  --color-accent: hsl(262 80% 58%);
+  --color-accent-foreground: hsl(0 0% 100%);
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(0 0% 98%);
+  --color-border: hsl(220 16% 90%);
+  --color-input: hsl(220 16% 90%);
+  --color-ring: hsl(234 85% 56%);
+  --color-chart-1: hsl(234 85% 56%);
+  --color-chart-2: hsl(262 80% 58%);
+  --color-chart-3: hsl(160 60% 45%);
+  --color-chart-4: hsl(40 90% 55%);
+  --color-chart-5: hsl(0 84% 60%);
+  --color-radius: 0.75rem;
+  --color-sidebar-background: hsl(0 0% 100%);
+  --color-sidebar-foreground: hsl(224 30% 12%);
+  --color-sidebar-primary: hsl(234 85% 56%);
+  --color-sidebar-primary-foreground: hsl(0 0% 100%);
+  --color-sidebar-accent: hsl(220 16% 95%);
+  --color-sidebar-accent-foreground: hsl(224 30% 12%);
+  --color-sidebar-border: hsl(220 16% 90%);
+  --color-sidebar-ring: hsl(234 85% 56%);
+}
+
+* {
+  outline-color: var(--ring);
+}
+
+body {
+  font-family: var(--font-inter);
+  background-color: var(--background);
+  color: var(--foreground);
+}

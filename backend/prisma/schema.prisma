@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output = "../generated/prisma"
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Candidato {
+  id Int @id @default(autoincrement())
+  email String @unique
+  nome String?
+  telefone String?
+  cargo_pretendido String?
+
+  curriculo Curriculo?
+}
+
+model Curriculo {
+  id Int @id @default(autoincrement())
+  caminho_arquivo String
+
+  candidato_id Int @unique
+  candidato Candidato @relation(fields: [candidato_id], references: [id])
+  status String @default("Pendente")
+
+  analise Analise?
+
+  created_at DateTime @default(now())
+}
+
+model Analise {
+  id Int @id @default(autoincrement())
+  pontuacao Float
+  resumo String @db.Text
+  pontos_fortes String @db.Text
+  pontos_fracos String @db.Text
+  educacao String?
+
+  curriculo_id Int @unique
+  curriculo Curriculo @relation(fields: [curriculo_id], references: [id])
+
+  created_at DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  senha     String
+  nome      String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+}
