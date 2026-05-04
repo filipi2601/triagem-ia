@@ -1,24 +1,9 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Search,
-  Users as UserIcon,
-  Upload,
-  SlidersHorizontal,
-  User,
-} from "lucide-react";
+import { Search, Users as UserIcon, User } from "lucide-react";
 import { Link } from "react-router";
 import { motion } from "motion/react";
-import CandidateCard from "@/components/candidates/CandidateCard";
-import CandidateDetailModal from "@/components/candidates/CandidateDetailModal";
 import { toast, Toaster } from "sonner";
 import UserCard from "../components/users/UserCard";
 import UserModal from "../components/users/UserModal";
@@ -26,27 +11,30 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Users() {
   const { user: usuarioLogado } = useAuth();
-  const [modalMode, setModalMode] = useState("editar");
+  const token = localStorage.getItem("token");
+  const [modalMode, setModalMode] = useState("edit");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const selectedUsuario = usuarios.find((u) => u.id === selectedId);
+  const fetchUsuarios = async () => {
+    try {
+      const res = await fetch("http://localhost:3000/users", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      setUsuarios(data);
+    } catch (error) {
+      console.error("Erro ao buscar usuários:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function fetchUsuarios() {
-      try {
-        const res = await fetch("http://localhost:3000/users");
-        const data = await res.json();
-        console.log(data);
-        setUsuarios(data);
-      } catch (error) {
-        console.error("Erro ao buscar usuários:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
     fetchUsuarios();
   }, []);
 
@@ -76,12 +64,16 @@ export default function Users() {
     try {
       const res = await fetch("http://localhost:3000/users/create", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(formData),
       });
 
       if (!res.ok) throw new Error("Erro ao criar");
-
+      const novoUsuario = await res.json();
+      setUsuarios((prev) => [...prev, novoUsuario]);
       toast.success("Usuário criado com sucesso!");
       setFormData({ name: "", email: "", password: "", role: "USER" });
       setModalMode(null);
@@ -91,10 +83,42 @@ export default function Users() {
     }
   };
 
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+
+    try {
+      const res = await fetch(`http://localhost:3000/users/${selectedId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!res.ok) throw new Error("Erro ao atualizar");
+
+      toast.success("Usuário atualizado com sucesso!");
+
+      const usuarioAtualizado = await res.json();
+
+      setUsuarios((prev) =>
+        prev.map((u) => (u.id === selectedId ? usuarioAtualizado : u)),
+      );
+      setModalMode(null);
+      setSelectedId(null);
+    } catch (err) {
+      toast.error("Erro ao atualizar usuário");
+    }
+  };
+
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`http://localhost:3000/usuarios/${id}`, {
+      const res = await fetch(`http://localhost:3000/users/${id}`, {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
 
       if (!res.ok) throw new Error("Erro ao deletar");
@@ -106,6 +130,19 @@ export default function Users() {
       toast.error("Erro ao deletar usuário");
     }
   };
+
+  useEffect(() => {
+    if (selectedId && selectedUsuario) {
+      setFormData({
+        name: selectedUsuario.nome || "",
+        email: selectedUsuario.email || "",
+        password: "",
+        role: selectedUsuario.role || "user",
+      });
+    } else {
+      setFormData({ name: "", email: "", password: "", role: "user" });
+    }
+  }, [selectedId, selectedUsuario]);
 
   return (
     <div className="p-2 md:p-6 lg:p-8 max-w-6xl mx-auto">
@@ -172,7 +209,7 @@ export default function Users() {
               usuario={usuario}
               onClick={() => {
                 setSelectedId(usuario.id);
-                setModalMode("view");
+                setModalMode("edit");
               }}
               handleDelete={handleDelete}
               index={i}
@@ -187,6 +224,7 @@ export default function Users() {
         formData={formData}
         setFormData={setFormData}
         handleCreate={handleCreate}
+        handleUpdate={handleUpdate}
         onClose={() => {
           setSelectedId(null);
           setModalMode(null);

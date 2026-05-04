@@ -1,4 +1,0 @@
-Logout
-Modal de edição, lógica de ediçaõ de usuários
-Atualizar state quando criar ou alterar
-Documentação técnica

@@ -1,7 +1,16 @@
 import React from "react";
 import { Link, useLocation } from "react-router";
-import { Upload, Users, UserCog, LayoutDashboard, FileText, X } from "lucide-react";
+import {
+  Upload,
+  Users,
+  UserCog,
+  LayoutDashboard,
+  FileText,
+  X,
+  LogOut,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "../../context/AuthContext";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
@@ -12,6 +21,7 @@ const navItems = [
 
 export default function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
+  const { logout } = useAuth();
 
   return (
     <>
@@ -69,6 +79,18 @@ export default function Sidebar({ isOpen, onClose }) {
               </Link>
             );
           })}
+          <Link
+            key="sair"
+            to="/login"
+            onClick={() => {
+              onClose();
+              logout();
+            }}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            <LogOut className="w-4.5 h-4.5" />
+            Sair
+          </Link>
         </nav>
       </aside>
     </>
