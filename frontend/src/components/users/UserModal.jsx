@@ -71,20 +71,25 @@ export default function UserModal({
                 }
               />
             </div>
-            <div className="mb-4">
-              <label className="block text-sm font-medium mb-1" htmlFor="email">
-                Email
-              </label>
-              <Input
-                type="email"
-                id="email"
-                placeholder="Digite seu email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-              />
-            </div>
+            {mode === "create" && (
+              <div className="mb-4">
+                <label
+                  className="block text-sm font-medium mb-1"
+                  htmlFor="email"
+                >
+                  Email
+                </label>
+                <Input
+                  type="email"
+                  id="email"
+                  placeholder="Digite seu email"
+                  value={formData.email}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
+                />
+              </div>
+            )}
             <div className="mb-4">
               <label
                 className="block text-sm font-medium mb-1"
@@ -102,26 +107,33 @@ export default function UserModal({
                 }
               />
             </div>
-            <div className="mb-4">
-              <label className="block text-sm font-medium mb-1" htmlFor="role">
-                Função
-              </label>
-              <Select
-                id="role"
-                value={formData.role}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, role: value })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione uma função" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ADMIN">Administrador</SelectItem>
-                  <SelectItem value="USER">Usuário</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {mode === "create" && (
+              <>
+                <div className="mb-4">
+                  <label
+                    className="block text-sm font-medium mb-1"
+                    htmlFor="role"
+                  >
+                    Função
+                  </label>
+                  <Select
+                    id="role"
+                    value={formData.role}
+                    onValueChange={(value) =>
+                      setFormData({ ...formData, role: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma função" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ADMIN">Administrador</SelectItem>
+                      <SelectItem value="USER">Usuário</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            )}
             <Button type="submit" className="w-full cursor-pointer">
               {mode === "edit" ? "Salvar Alterações" : "Criar Usuário"}
             </Button>
