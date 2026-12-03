@@ -295,20 +295,24 @@ POST /auth/login
 POST /curriculo/upload
 ```
 
-**Descrição:** Faz upload de um currículo, extrai o texto, cria o candidato e realiza análise automática com IA.
+**Descrição:** Faz upload de um currículo, extrai o texto, cria o candidato e realiza análise automática com IA. Se já existir um candidato com o mesmo e-mail, os dados dele são atualizados e o currículo e a análise anteriores são substituídos (`reanalise: true`). O texto completo do currículo é enviado à IA. Apenas textos acima de `IA_LIMITE_CARACTERES` (padrão 30.000) são cortados.
 
-**Headers:** Nenhum requerido
+**Headers:**
+```
+Authorization: Bearer seu_token_jwt
+```
 
 **Body (multipart/form-data):**
 - `file`: Arquivo PDF ou DOCX
 - `nome`: Nome do candidato
-- `email`: Email (único)
+- `email`: Email (identifica o candidato)
 - `telefone`: Telefone de contato
 - `cargo_pretendido`: Vaga pretendida
 
 **Example cURL:**
 ```bash
 curl -X POST http://localhost:3000/curriculo/upload \
+  -H "Authorization: Bearer seu_token_jwt" \
   -F "file=@curriculo.pdf" \
   -F "nome=Maria Silva" \
   -F "email=maria@example.com" \
@@ -342,14 +346,15 @@ curl -X POST http://localhost:3000/curriculo/upload \
     "educacao": "Bacharel em Engenharia de Software - USP",
     "curriculo_id": 1,
     "created_at": "2026-05-04T10:30:05Z"
-  }
+  },
+  "reanalise": false
 }
 ```
 
 **Erros:**
-- `400 Bad Request`: Arquivo vazio ou dados faltando
-- `409 Conflict`: Email já utilizado
-- `500 Internal Server Error`: Erro ao processar currículo
+- `400 Bad Request`: Arquivo ausente ou formato diferente de PDF/DOCX
+- `401 Unauthorized`: Token ausente ou inválido
+- `500 Internal Server Error`: Erro ao processar currículo (o arquivo enviado é descartado e nada é gravado)
 
 ---
 
@@ -362,7 +367,10 @@ GET /candidatos
 
 **Descrição:** Retorna lista de todos os candidatos com análises de currículos.
 
-**Headers:** Nenhum requerido
+**Headers:**
+```
+Authorization: Bearer seu_token_jwt
+```
 
 **Query Parameters:** Nenhum
 
@@ -387,6 +395,9 @@ GET /candidatos
 ]
 ```
 
+**Erros:**
+- `401 Unauthorized`: Token ausente ou inválido
+
 ---
 
 #### Atualizar Status do Candidato
@@ -396,7 +407,10 @@ PATCH /candidatos/:id/status
 
 **Descrição:** Atualiza o status do currículo de um candidato.
 
-**Headers:** Nenhum requerido
+**Headers:**
+```
+Authorization: Bearer seu_token_jwt
+```
 
 **Path Parameters:**
 | Parâmetro | Tipo | Descrição |
@@ -428,6 +442,7 @@ PATCH /candidatos/:id/status
 
 **Erros:**
 - `400 Bad Request`: Status inválido
+- `401 Unauthorized`: Token ausente ou inválido
 - `404 Not Found`: Candidato não encontrado
 
 ---
@@ -439,7 +454,10 @@ DELETE /candidatos/:id
 
 **Descrição:** Deleta um candidato, seu currículo e análise associados. Remove o arquivo físico.
 
-**Headers:** Nenhum requerido
+**Headers:**
+```
+Authorization: Bearer seu_token_jwt
+```
 
 **Path Parameters:**
 | Parâmetro | Tipo | Descrição |
@@ -454,11 +472,14 @@ DELETE /candidatos/:id
 ```
 
 **Erros:**
+- `401 Unauthorized`: Token ausente ou inválido
 - `404 Not Found`: Candidato não encontrado
 
 ---
 
 ### 4. Usuários
+
+Nenhuma rota de usuários devolve o campo `senha`.
 
 #### Criar Novo Usuário
 ```
@@ -488,7 +509,6 @@ Authorization: Bearer seu_token_jwt
   "id": 2,
   "nome": "João Silva",
   "email": "joao@example.com",
-  "senha": "$2b$10$...",
   "role": "ADMIN",
   "createdAt": "2026-05-04T10:30:00Z"
 }

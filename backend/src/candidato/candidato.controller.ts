@@ -1,7 +1,17 @@
-import { Controller, Get, Param, Delete, Patch, Body } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Delete,
+  Patch,
+  Body,
+  UseGuards,
+} from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { CandidatoService } from './candidato.service';
 
 @Controller('candidatos')
+@UseGuards(AuthGuard('jwt'))
 export class CandidatoController {
   constructor(private readonly candidatoService: CandidatoService) {}
 

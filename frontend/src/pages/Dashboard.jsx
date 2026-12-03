@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import ScoreRing from "@/components/candidates/ScoreRing";
+import { apiFetch } from "@/lib/api";
 
 function StatCard({ title, value, icon: Icon, color, delay }) {
   return (
@@ -45,7 +46,8 @@ export default function Dashboard() {
   useEffect(() => {
     async function fetchCandidatos() {
       try {
-        const res = await fetch("http://localhost:3000/candidatos");
+        const res = await apiFetch("/candidatos");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         setCandidatos(data);
       } catch (error) {

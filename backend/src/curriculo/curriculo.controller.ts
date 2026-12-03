@@ -2,9 +2,11 @@ import {
   Controller,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
   Body,
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurriculoService } from './curriculo.service';
 import type { Express } from 'express';
@@ -12,6 +14,7 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 
 @Controller('curriculo')
+@UseGuards(AuthGuard('jwt'))
 export class CurriculoController {
   constructor(private service: CurriculoService) {}
 

@@ -12,6 +12,7 @@ import {
 import { motion } from "motion/react";
 import { Input } from "../components/ui/input";
 import { toast, Toaster } from "sonner";
+import { apiUrl } from "@/lib/api";
 
 export default function Login() {
   const handleLogin = async (e) => {
@@ -20,7 +21,7 @@ export default function Login() {
     const password = e.target.password.value;
 
     try {
-      const res = await fetch("http://localhost:3000/auth/login", {
+      const res = await fetch(apiUrl("/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

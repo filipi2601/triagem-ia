@@ -6,6 +6,9 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 
+// O hash da senha nunca sai da API
+const SEM_SENHA = { senha: true } as const;
+
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
@@ -21,6 +24,7 @@ export class UsersService {
         senha: senhaHash,
         role: data.role,
       },
+      omit: SEM_SENHA,
     });
   }
 
@@ -56,6 +60,7 @@ export class UsersService {
         ...(senhaHash && { senha: senhaHash }),
         ...(role && { role }),
       },
+      omit: SEM_SENHA,
     });
   }
 
@@ -69,6 +74,7 @@ export class UsersService {
     }
     return this.prisma.usuario.delete({
       where: { id: idNum },
+      omit: SEM_SENHA,
     });
   }
 
@@ -79,6 +85,6 @@ export class UsersService {
   }
 
   async listarTodos() {
-    return this.prisma.usuario.findMany();
+    return this.prisma.usuario.findMany({ omit: SEM_SENHA });
   }
 }

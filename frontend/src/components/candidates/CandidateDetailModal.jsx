@@ -21,6 +21,7 @@ import {
 import ScoreRing from "./ScoreRing";
 import StatusBadge from "./StatusBadge";
 import { format } from "date-fns";
+import { apiUrl } from "@/lib/api";
 
 export default function CandidateDetailModal({
   candidato,
@@ -179,7 +180,7 @@ export default function CandidateDetailModal({
               <div>
                 <Button variant="outline" className="w-full" asChild>
                   <a
-                    href={"http://localhost:3000/" + candidato.curriculoUrl}
+                    href={apiUrl(candidato.curriculoUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

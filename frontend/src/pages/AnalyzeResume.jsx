@@ -16,6 +16,7 @@ import ScoreRing from "@/components/candidates/ScoreRing";
 import { useNavigate } from "react-router";
 import { toast, Toaster } from "sonner";
 import { formatPhone } from "../lib/utils";
+import { apiFetch } from "@/lib/api";
 
 export default function AnalyzeResume() {
   const [file, setFile] = useState(null);
@@ -58,7 +59,7 @@ export default function AnalyzeResume() {
       form.append("telefone", formData.telefone);
       form.append("cargo_pretendido", formData.cargo_pretendido);
 
-      const response = await fetch("http://localhost:3000/curriculo/upload", {
+      const response = await apiFetch("/curriculo/upload", {
         method: "POST",
         body: form,
       });
@@ -66,6 +67,12 @@ export default function AnalyzeResume() {
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data?.message || "Erro no servidor");
+      }
+
+      if (data.reanalise) {
+        toast.info(
+          "Este e-mail já tinha um currículo. A análise anterior foi substituída.",
+        );
       }
 
       setAnalysisResult({

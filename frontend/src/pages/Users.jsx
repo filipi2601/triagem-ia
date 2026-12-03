@@ -8,10 +8,10 @@ import { toast, Toaster } from "sonner";
 import UserCard from "../components/users/UserCard";
 import UserModal from "../components/users/UserModal";
 import { useAuth } from "../context/AuthContext";
+import { apiFetch } from "@/lib/api";
 
 export default function Users() {
   const { user: usuarioLogado } = useAuth();
-  const token = localStorage.getItem("token");
   const [modalMode, setModalMode] = useState("edit");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -20,11 +20,8 @@ export default function Users() {
   const selectedUsuario = usuarios.find((u) => u.id === selectedId);
   const fetchUsuarios = async () => {
     try {
-      const res = await fetch("http://localhost:3000/users", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiFetch("/users");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setUsuarios(data);
     } catch (error) {
@@ -62,12 +59,9 @@ export default function Users() {
   const handleCreate = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch("http://localhost:3000/users/create", {
+      const res = await apiFetch("/users/create", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
@@ -87,12 +81,9 @@ export default function Users() {
     e.preventDefault();
 
     try {
-      const res = await fetch(`http://localhost:3000/users/${selectedId}`, {
+      const res = await apiFetch(`/users/${selectedId}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
@@ -114,12 +105,7 @@ export default function Users() {
 
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`http://localhost:3000/users/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiFetch(`/users/${id}`, { method: "DELETE" });
 
       if (!res.ok) throw new Error("Erro ao deletar");
 

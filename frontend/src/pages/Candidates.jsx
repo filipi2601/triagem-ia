@@ -14,6 +14,7 @@ import { motion } from "motion/react";
 import CandidateCard from "@/components/candidates/CandidateCard";
 import CandidateDetailModal from "@/components/candidates/CandidateDetailModal";
 import { toast, Toaster } from "sonner";
+import { apiFetch } from "@/lib/api";
 
 export default function Candidates() {
   const [search, setSearch] = useState("");
@@ -27,7 +28,8 @@ export default function Candidates() {
   useEffect(() => {
     async function fetchCandidatos() {
       try {
-        const res = await fetch("http://localhost:3000/candidatos");
+        const res = await apiFetch("/candidatos");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         setCandidatos(data);
       } catch (error) {
@@ -69,7 +71,7 @@ export default function Candidates() {
 
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`http://localhost:3000/candidatos/${id}`, {
+      const res = await apiFetch(`/candidatos/${id}`, {
         method: "DELETE",
       });
 
@@ -85,7 +87,7 @@ export default function Candidates() {
 
   const handleStatus = async (id, status) => {
     try {
-      const res = await fetch(`http://localhost:3000/candidatos/${id}/status`, {
+      const res = await apiFetch(`/candidatos/${id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
